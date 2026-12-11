@@ -1,0 +1,15 @@
+{
+  "name": "trese-video-explicador",
+  "description": "Skill de Trese Digital para Claude Code: videos explicadores animados con código.",
+  "owner": {
+    "name": "Trese Digital",
+    "url": "https://github.com/trese-digital"
+  },
+  "plugins": [
+    {
+      "name": "video-explicador",
+      "source": "./",
+      "description": "Videos explicadores verticales dibujados con código, en ocho estilos con plantilla."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Dos casas iguales, una vale menos</title>
+<script src="assets/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
+<style>
+  @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+  html, body { margin: 0; background: #9cc9ea; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #9cc9ea; font-family: "Archivo"; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+  .pg { position: absolute; left: 70px; top: 300px; width: 940px; text-align: center; visibility: hidden; font: 800 96px/1.08 "Archivo"; letter-spacing: -0.02em; color: #1d1511; -webkit-text-stroke: 20px #fff; paint-order: stroke fill; }
+  .w { display: inline-block; margin: 0 10px; }
+  .w.r { color: #cf2f1b; } .w.a { color: #1c5fd0; } .w.v { color: #12784a; }
+  #doc { position: absolute; left: 560px; top: 1010px; width: 440px; height: 560px; opacity: 0; }
+  #doc svg { display: block; width: 440px; height: 560px; }
+  .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
+  .pin span { position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; box-sizing: border-box; border-radius: 50%; border: 7px solid #1d1511; background: #cf2f1b; color: #fff; font: 800 62px/88px "Archivo"; text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="19.6" data-width="1080" data-height="1920">
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <div id="doc" data-layout-allow-overlap>
+    <svg viewBox="0 0 440 560" role="img" aria-label="Escritura con el plano de la casa, sin el cuarto de atrás">
+      <path d="M14 14H342L426 98V546H14Z" fill="#fffaf0" stroke="#1d1511" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M342 14V98H426" fill="#e8dcc4" stroke="#1d1511" stroke-width="7" stroke-linejoin="round"/>
+      <text x="44" y="84" font-family="Archivo" font-weight="800" font-size="42" fill="#1d1511">ESCRITURA</text>
+      <path d="M46 116H250" stroke="#1d1511" stroke-width="6" stroke-linecap="round"/>
+      <rect x="120" y="262" width="200" height="246" fill="#f3c2b2" stroke="#1d1511" stroke-width="7"/>
+      <path d="M120 380H320M220 262V380" stroke="#1d1511" stroke-width="5"/>
+      <text x="220" y="456" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="36" fill="#1d1511">CASA</text>
+      <rect id="falta" x="146" y="152" width="148" height="106" fill="none" stroke="#cf2f1b" stroke-width="7" stroke-dasharray="18 13"/>
+      <text id="duda" x="220" y="230" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="72" fill="#cf2f1b">?</text>
+    </svg>
+  </div>
+  <div id="pins"></div>
+  <div id="caps"></div>
+  <!-- Sonido: la plantilla viene muda. Con efectos propios o con licencia en assets/sfx/, agrega aquí
+       <audio id="s1" src="assets/sfx/archivo.mp3" data-start="0.3" data-duration="1" data-volume="0.5"></audio>
+       Momentos que lo piden: 0.3 la casa se divide en dos · 2.5 cae la flecha · 4.05, 8.45, 11.75 y 15.4 viaja la cámara ·
+       5.75 caen lascas de pintura · 8.95 golpe de la grieta · 13.65 aparece la escritura · 17.2, 17.5 y 17.8 los números -->
+</div>
+<script type="module" src="casas.js"></script>
+</body>
+</html>

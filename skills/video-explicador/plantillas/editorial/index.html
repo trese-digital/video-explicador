@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>1-editorial anim</title>
+<style>
+@font-face{font-family:Archivo;font-weight:800;src:url(assets/fonts/archivo-latin-800-normal.woff2) format("woff2")}
+html,body{margin:0;background:#F4EAD5;width:1080px;height:1920px;overflow:hidden}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{display:block;width:1080px;height:1920px}
+text{font-family:Archivo,sans-serif;font-weight:800}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+<svg id="escena" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <clipPath id="clipMuro"><rect x="190" y="472" width="546" height="980"/></clipPath>
+    <clipPath id="clipMojado"><path id="pMojado" d=""/></clipPath>
+    <clipPath id="clipCimW"><path id="pMojadoC" d=""/></clipPath>
+    <clipPath id="clipTodo"><path id="pTodo" d=""/></clipPath>
+    <clipPath id="clipRoom"><rect id="cRoom" x="1040" y="472" width="40" height="980"/></clipPath>
+    <clipPath id="clipSoil"><rect id="cSoil" x="0" y="1480" width="1080" height="440"/></clipPath>
+    <clipPath id="clipBase"><rect id="cBase" x="190" y="1352" width="546" height="100"/></clipPath>
+    <clipPath id="clipTop"><rect x="150" y="472" width="640" height="1000"/></clipPath>
+    <clipPath id="clipPaint"><rect id="cPaint" x="736" y="472" width="44" height="0"/></clipPath>
+    <clipPath id="clipL1"><rect x="140" y="196" width="800" height="130"/></clipPath>
+    <clipPath id="clipL2"><rect x="140" y="316" width="420" height="130"/></clipPath>
+  </defs>
+  <g id="fondo"></g>
+  <g id="cuarto"></g>
+  <g id="exterior"></g>
+  <g id="suelo"></g>
+  <g id="cimiento"></g>
+  <g id="ladrillos"></g>
+  <g id="agua"></g>
+  <g id="pintura"></g>
+  <g id="lampara"></g>
+  <g id="planta"></g>
+  <g id="texto"></g>
+</svg>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script>
+(function(){
+  window.__timelines = window.__timelines || {};
+
+  // ---------- paleta ----------
+  var C = {
+    cream:'#F4EAD5', creamD:'#E9D9B6', mortar:'#D8C7A0', plaster:'#EDE0C4',
+    terra:'#C8553A', terraD:'#9E3E28', terraL:'#E08A62', pore:'#5F2214',
+    blue:'#2250E0', blueD:'#16318F', blueM:'#6E93EE', blueL:'#8FB1F5', blueXL:'#C5D6F8', blueP:'#0E1F66',
+    green:'#1F5A47', greenD:'#133D30', greenL:'#2F7A5E',
+    ink:'#1B1A1A', soil:'#43241B', soilL:'#5C3326',
+    room:'#CBD9C2', glow:'#F4EEDB'
+  };
+  var SAGE = '#9CC3AE';
+
+  // ---------- utilidades ----------
+  var s = 20261210;
+  function rnd(){ s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function R(a,b){ return a + (b-a)*rnd(); }
+  function $(id){ return document.getElementById(id); }
+  function cl(v,a,b){ return v<a ? a : (v>b ? b : v); }
+  function eo(u){ u = cl(u,0,1); return u>=1 ? 1 : 1-Math.pow(2,-10*u); }
+  function f1(v){ return v.toFixed(1); }
+
+  // ---------- frente de agua (forma del cuadro fijo) ----------
+  function gs(x,c,w){ var d=(x-c)/w; return Math.exp(-d*d); }
+  function front0(x){
+    return 962 + 12*Math.sin(x/37) + 4*Math.sin(x/17+1)
+      - 66*gs(x,305,36) - 92*gs(x,520,40) - 48*gs(x,655,28) + 40*gs(x,425,40) + 28*gs(x,240,30);
+  }
+
+  // ---------- fondo ----------
+  $('fondo').innerHTML = '<rect width="1080" height="1920" fill="'+C.cream+'"/><g id="sol"><circle cx="860" cy="215" r="330" fill="'+C.creamD+'"/></g>';
+
+  // ---------- cuarto (derecha) ----------
+  var cu = '<g clip-path="url(#clipRoom)">';
+  cu += '<rect x="780" y="472" width="300" height="920" fill="'+C.room+'"/>';
+  cu += '<g id="luzF"><g id="luzA"><polygon points="815,880 955,880 1105,1392 805,1392" fill="'+C.glow+'"/></g>';
+  cu += '<g id="luzB"><polygon points="857,772 913,772 985,472 815,472" fill="'+C.glow+'"/></g></g>';
+  cu += '<rect x="780" y="1326" width="300" height="66" fill="'+C.cream+'"/>';
+  cu += '<rect x="780" y="1380" width="300" height="12" fill="'+C.creamD+'"/>';
+  cu += '<rect x="780" y="1392" width="300" height="58" fill="'+C.terraD+'"/>';
+  cu += '<rect x="780" y="1392" width="300" height="14" fill="'+C.terra+'"/>';
+  cu += '</g>';
+  $('cuarto').innerHTML = cu;
+
+  // ---------- exterior: cipres + pasto ----------
+  var ex = '';
+  var bushes = [[56,1392,66],[132,1410,52],[16,1420,46]];
+  bushes.forEach(function(b,i){
+    ex += '<g id="bu'+i+'"><circle cx="'+(b[0]+6)+'" cy="'+(b[1]+5)+'" r="'+b[2]+'" fill="'+C.greenD+'"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" fill="'+C.green+'"/></g>';
+  });
+  var blades = [];
+  for (var i=0;i<9;i++){
+    var bx = 6 + i*21, bh = R(40,84);
+    ex += '<g id="bl'+i+'"><path d="M'+bx+',1452 L'+(bx+11)+','+(1452-bh)+' L'+(bx+22)+',1452 Z" fill="'+(i%2?C.green:C.greenL)+'"/></g>';
+    blades.push(bx+11);
+  }
+  $('exterior').innerHTML = ex;
+
+  // ---------- suelo ----------
+  var su = '<g clip-path="url(#clipSoil)">';
+  su += '<rect x="0" y="1450" width="1080" height="470" fill="'+C.soil+'"/>';
+  su += '<rect x="0" y="1450" width="1080" height="22" fill="'+C.soilL+'"/>';
+  function piedra(n,cx,cy,rx,ry,rot,fill,dark){
+    return '<g id="pd'+n+'"><g transform="translate('+cx+','+cy+') rotate('+rot+')"><ellipse cx="0" cy="0" rx="'+rx+'" ry="'+ry+'" fill="'+dark+'"/><ellipse cx="-'+(rx*0.08)+'" cy="-'+(ry*0.14)+'" rx="'+(rx*0.9)+'" ry="'+(ry*0.84)+'" fill="'+fill+'"/></g></g>';
+  }
+  var piedras = [
+    [60,1530,40,26,-12,C.creamD,C.mortar],[118,1610,26,18,18,C.terra,C.terraD],[26,1640,22,16,0,C.terraL,C.terra],
+    [136,1500,20,14,10,C.terra,C.terraD],
+    [850,1520,36,24,8,C.terra,C.terraD],[960,1560,44,28,-10,C.creamD,C.mortar],[1040,1625,28,20,14,C.terra,C.terraD],
+    [900,1630,24,17,-6,C.creamD,C.mortar],[820,1590,18,13,0,C.terraL,C.terra],[1030,1500,18,12,0,C.terraL,C.terra],
+    [110,1865,30,20,0,C.blueXL,C.blueM],[1005,1850,34,22,-8,C.blueXL,C.blueM]
+  ];
+  piedras.forEach(function(p,n){ su += piedra.apply(null,[n].concat(p)); });
+  su += '<path id="wt1" d="" fill="'+C.blue+'"/><path id="wt2" d="" fill="'+C.blueD+'"/>';
+  // piedras azules sobre el agua: se dibujan despues del agua
+  var piedrasAzul = '';
+  [[30,1745,80],[820,1748,90],[960,1790,70],[40,1860,90],[900,1872,80],[1010,1730,40]].forEach(function(r,n){
+    piedrasAzul += '<g id="ry'+n+'"><line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+(r[0]+r[2])+'" y2="'+r[1]+'" stroke="'+C.blueXL+'" stroke-width="9" stroke-linecap="round"/></g>';
+  });
+  su += piedrasAzul + '</g>';
+  $('suelo').innerHTML = su;
+
+  // ---------- cimiento: piedra seca (se moja con el agua) ----------
+  var cim = [], ry0 = 1506, row0 = 0;
+  while (ry0 < 1920){
+    var h = 92, xx = 100 + (row0%2 ? -60 : 0);
+    while (xx < 840){
+      var w = R(130,210), bx0 = Math.max(xx,100), bx1 = Math.min(xx+w-9,840);
+      if (bx1-bx0 > 30) cim.push([bx0,bx1,ry0,h]);
+      xx += w;
+    }
+    ry0 += h + 2; row0++;
+  }
+  function cimSvg(base,body,top){
+    var o = '<rect x="100" y="1450" width="740" height="470" fill="'+base+'"/>';
+    cim.forEach(function(c){
+      o += '<rect x="'+(c[0]+5)+'" y="'+(c[2]+6)+'" width="'+(c[1]-c[0]-5)+'" height="'+(c[3]-10)+'" rx="14" fill="'+body+'"/>';
+      o += '<rect x="'+(c[0]+5)+'" y="'+(c[2]+6)+'" width="'+(c[1]-c[0]-5)+'" height="'+(c[3]-22)+'" rx="14" fill="'+top+'"/>';
+    });
+    return o;
+  }
+  var cs = '<g clip-path="url(#clipSoil)">' + cimSvg('#3B2218','#5A392C','#7C5240');
+  cs += '<g id="cap"><rect x="86" y="1450" width="768" height="48" rx="8" fill="'+C.creamD+'"/><rect x="86" y="1484" width="768" height="14" fill="'+C.mortar+'"/></g></g>';
+  $('cimiento').innerHTML = cs;
+
+  // ---------- muro: ladrillos ----------
+  var BH=94, PITCH=108, Y0=480;
+  var bricks = [];
+  for (var r=0;r<9;r++){
+    var y = Y0 + r*PITCH;
+    var segs = (r%2===0) ? [[200,440],[454,692]] : [[200,318],[332,578],[592,692]];
+    segs.forEach(function(sg){
+      var b = {x:sg[0], y:y, w:sg[1]-sg[0], h:BH, row:r, pores:[]};
+      var n = b.w>150 ? Math.round(R(3,4)) : 2, tries=0;
+      while (b.pores.length<n && tries<60){
+        tries++;
+        var rx = R(9,19), ryy = rx*R(0.5,0.8), cx = R(b.x+rx+14, b.x+b.w-rx-14), cy = R(b.y+ryy+10, b.y+b.h-ryy-22);
+        var ok = b.pores.every(function(q){ return Math.abs(q.cx-cx) > q.rx+rx+22 || Math.abs(q.cy-cy) > 30; });
+        if (ok) b.pores.push({cx:cx,cy:cy,rx:rx,ry:ryy,rot:R(-25,25)});
+      }
+      bricks.push(b);
+    });
+  }
+  function poroSvg(p,fill){
+    return '<ellipse cx="'+p.cx.toFixed(1)+'" cy="'+p.cy.toFixed(1)+'" rx="'+p.rx.toFixed(1)+'" ry="'+p.ry.toFixed(1)+'" transform="rotate('+p.rot.toFixed(0)+' '+p.cx.toFixed(1)+' '+p.cy.toFixed(1)+')" fill="'+fill+'"/>';
+  }
+  function brickSvg(b, top, base, pore){
+    var o = '<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="8" fill="'+base+'"/>';
+    o += '<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+(b.h-13)+'" rx="8" fill="'+top+'"/>';
+    b.pores.forEach(function(p){ o += poroSvg(p,pore); });
+    return o;
+  }
+  var lad = '<g clip-path="url(#clipTop)">';
+  lad += '<g clip-path="url(#clipBase)"><rect x="190" y="472" width="510" height="980" fill="'+C.mortar+'"/><rect x="700" y="472" width="36" height="980" fill="'+C.plaster+'"/></g>';
+  bricks.forEach(function(b,n){ lad += '<g id="bk'+n+'">'+brickSvg(b, C.terra, C.terraD, C.pore)+'</g>'; });
+  lad += '</g>';
+  $('ladrillos').innerHTML = lad;
+
+  // un ladrillo "completo" queda del todo bajo el frente final: cambia de golpe
+  bricks.forEach(function(b){
+    var mn = 9999;
+    for (var x=b.x; x<=b.x+b.w; x+=6) mn = Math.min(mn, front0(x));
+    b.full = (b.y >= mn - 4);
+    b.cx = b.x + b.w/2;
+  });
+
+  // ---------- agua ----------
+  var ag = '';
+  // poros que se llenan por delante del frente
+  ag += '<g id="poB">';
+  var poList = [];
+  bricks.forEach(function(b){ b.pores.forEach(function(p){ p.i = poList.length; poList.push(p); ag += '<g id="po'+p.i+'" visibility="hidden"><ellipse cx="0" cy="0" rx="'+p.rx.toFixed(1)+'" ry="'+p.ry.toFixed(1)+'" fill="'+C.blue+'"/></g>'; }); });
+  ag += '</g>';
+  // ladrillos que cambian de golpe
+  ag += '<g id="snaps" clip-path="url(#clipTop)">';
+  bricks.forEach(function(b,n){ if (b.full) ag += '<g id="sn'+n+'" visibility="hidden">'+brickSvg(b, C.blue, C.blueD, C.blueP)+'</g>'; });
+  ag += '</g>';
+  // halos (humedad adelantada)
+  ag += '<g clip-path="url(#clipMuro)"><path id="pHaloW" d="" fill="'+C.blueXL+'"/></g>';
+  ag += '<path id="pHaloC" d="" fill="'+C.blueXL+'"/>';
+  // zona mojada del muro
+  ag += '<g clip-path="url(#clipMojado)">';
+  ag += '<rect x="190" y="700" width="510" height="780" fill="'+C.blueL+'"/>';
+  ag += '<rect x="700" y="700" width="36" height="780" fill="'+C.blueM+'"/>';
+  bricks.forEach(function(b){ ag += brickSvg(b, C.blue, C.blueD, C.blueP); });
+  ag += '</g>';
+  // cimiento mojado
+  ag += '<g clip-path="url(#clipCimW)">' + cimSvg('#0A1650','#0E1F66','#1B3FB0') + '</g>';
+  // flechas y gotas (solo donde hay agua)
+  function gotaU(){
+    var r = 1;
+    var d = 'M0,'+(-1.9*r)+' C'+(0.35*r)+','+(-1.1*r)+' '+r+','+(-0.45*r)+' '+r+','+(0.25*r)+' A'+r+','+r+' 0 1 1 '+(-r)+','+(0.25*r)+' C'+(-r)+','+(-0.45*r)+' '+(-0.35*r)+','+(-1.1*r)+' 0,'+(-1.9*r)+' Z';
+    return '<path d="'+d+'" transform="translate(0.22,0.22)" fill="'+C.blueD+'"/><path d="'+d+'" fill="'+C.cream+'"/>';
+  }
+  function flecha(cx,ty){
+    var d='M'+cx+','+ty+' L'+(cx+34)+','+(ty+44)+' L'+(cx+13)+','+(ty+44)+' L'+(cx+13)+','+(ty+104)+' L'+(cx-13)+','+(ty+104)+' L'+(cx-13)+','+(ty+44)+' L'+(cx-34)+','+(ty+44)+' Z';
+    return '<path d="'+d+'" transform="translate(6,6)" fill="'+C.blueD+'"/><path d="'+d+'" fill="'+C.cream+'"/>';
+  }
+  ag += '<g clip-path="url(#clipTodo)">';
+  var flechas = [[360,1250],[545,1130],[360,1590],[545,1745],[705,1600]];
+  flechas.forEach(function(a,i){ ag += '<g id="fl'+i+'">'+flecha(a[0],a[1])+'</g>'; });
+  var cols = [{x:270,P:170,ref:1380,ph:0},{x:450,P:190,ref:1310,ph:0.2},{x:620,P:175,ref:1385,ph:0.4}];
+  var YT = 800, drops = [];
+  cols.forEach(function(c){
+    c.N = Math.ceil(1180/c.P) + 2;
+    for (var k=0;k<c.N;k++){ drops.push({c:c,k:k,id:'dp'+drops.length}); }
+  });
+  drops.forEach(function(d){ ag += '<g id="'+d.id+'" transform="translate(0,-500)">'+gotaU()+'</g>'; });
+  ag += '</g>';
+  $('agua').innerHTML = ag;
+
+  // ---------- pintura ----------
+  var pi = '<g clip-path="url(#clipPaint)"><rect x="736" y="472" width="44" height="920" fill="'+SAGE+'"/></g>';
+  var ampolla = [[780,872,8],[780,904,11],[780,942,14]];
+  ampolla.forEach(function(a,i){
+    pi += '<g id="am'+i+'"><g id="amS'+i+'"><circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+a[2]+'" fill="'+C.green+'"/><circle cx="'+(a[0]-2)+'" cy="'+(a[1]-2)+'" r="'+(a[2]-3)+'" fill="'+SAGE+'"/></g></g>';
+  });
+  var tiras = [
+    {y0:985, h:118, L:140, kf:1.45, ts:5.2, dur:1.1},
+    {y0:1135,h:104, L:125, kf:1.5, ts:4.9, dur:1.0},
+    {y0:1250,h:64,  L:100, kf:2.1,  ts:4.65,dur:1.0}
+  ];
+  tiras.forEach(function(T,k){
+    pi += '<rect id="ex'+k+'" x="736" y="'+T.y0+'" width="44" height="0" fill="'+C.blueM+'"/>';
+    pi += '<rect id="exl'+k+'" x="736" y="'+T.y0+'" width="44" height="0" fill="'+C.blue+'"/>';
+  });
+  tiras.forEach(function(T,k){
+    pi += '<path id="rc'+k+'" d="" visibility="hidden" fill="none" stroke="'+C.cream+'" stroke-width="38" stroke-linecap="butt" stroke-linejoin="round"/>';
+    pi += '<path id="rg'+k+'" d="" visibility="hidden" transform="translate(4,-8)" fill="none" stroke="'+C.green+'" stroke-width="20" stroke-linecap="butt" stroke-linejoin="round"/>';
+  });
+  // pedazo que se desprende y cae
+  pi += '<g id="chipO"><g id="chipI"><path id="chC" d="" fill="none" stroke="'+C.cream+'" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round"/><path id="chG" d="" transform="translate(3,-6)" fill="none" stroke="'+C.green+'" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/></g></g>';
+  $('pintura').innerHTML = pi;
+
+  function cinta(x0,y0,L,kappa,th0,n){
+    var x=x0, y=y0, ds=L/n, d='M'+f1(x0)+','+f1(y0);
+    for (var i=0;i<n;i++){
+      var th=(th0+kappa*(i+0.5)*ds)*Math.PI/180;
+      x+=Math.cos(th)*ds; y+=Math.sin(th)*ds;
+      d+=' L'+f1(x)+','+f1(y);
+    }
+    return {d:d,x:x,y:y};
+  }
+  // forma local del pedazo (centrada en su origen)
+  var chipShape = cinta(-14,-12,46,3.0,0,16);
+  $('chC').setAttribute('d',chipShape.d); $('chG').setAttribute('d',chipShape.d);
+  var tipFinal = cinta(772,tiras[1].y0,tiras[1].L,tiras[1].kf,8,26);
+  var tipX = tipFinal.x - 6, tipY = tipFinal.y - 14;
+
+  // ---------- lampara (x ya con +25) ----------
+  var la = '';
+  la += '<g id="laBase"><rect x="833" y="1376" width="104" height="14" rx="7" fill="'+C.ink+'"/></g>';
+  la += '<g id="laPole"><rect x="880" y="880" width="10" height="500" fill="'+C.ink+'"/></g>';
+  la += '<g id="laShade"><polygon points="852,772 918,772 955,880 815,880" fill="'+C.terraL+'"/>';
+  la += '<polygon points="885,772 918,772 955,880 885,880" fill="'+C.terra+'"/>';
+  la += '<ellipse cx="885" cy="880" rx="70" ry="9" fill="#FFF6DC"/>';
+  la += '<rect x="877" y="758" width="16" height="16" rx="3" fill="'+C.ink+'"/></g>';
+  $('lampara').innerHTML = la;
+
+  // ---------- planta ----------
+  var pl = '';
+  function hoja(i,ang,len,w,fill){
+    var half = 'M0,0 C'+w+','+(-len*0.3)+' '+w+','+(-len*0.72)+' 0,'+(-len)+' Z';
+    var full = 'M0,0 C'+w+','+(-len*0.3)+' '+w+','+(-len*0.72)+' 0,'+(-len)+' C'+(-w)+','+(-len*0.72)+' '+(-w)+','+(-len*0.3)+' 0,0 Z';
+    return '<g id="hj'+i+'"><g id="hjS'+i+'"><g transform="translate(1015,1310) rotate('+ang+')"><path d="'+full+'" fill="'+fill+'"/><path d="'+half+'" fill="'+C.greenD+'"/></g></g></g>';
+  }
+  var hojas = [[-34,130,28,C.greenL],[16,120,26,C.green],[-24,212,34,C.green],[10,196,32,C.greenL],[-4,238,32,C.green]];
+  hojas.forEach(function(h,i){ pl += hoja(i,h[0],h[1],h[2],h[3]); });
+  pl += '<g id="maceta"><polygon points="973,1318 1057,1318 1047,1390 983,1390" fill="'+C.terra+'"/>';
+  pl += '<polygon points="1023,1318 1057,1318 1047,1390 1023,1390" fill="'+C.terraD+'"/>';
+  pl += '<rect x="965" y="1302" width="100" height="22" rx="5" fill="'+C.terraL+'"/>';
+  pl += '<rect x="1035" y="1302" width="30" height="22" rx="5" fill="'+C.terra+'"/></g>';
+  $('planta').innerHTML = pl;
+
+  // ---------- texto (posiciones medidas con Archivo 800 a 104 px) ----------
+  var cx2 = 730.99, cy2 = 384, bx0 = 555.28, bw = 351.42, by = 328, bh = 112;
+  var tx = '';
+  tx += '<g id="regla"><rect x="190" y="462" width="890" height="10" fill="'+C.ink+'"/></g>';
+  tx += '<g clip-path="url(#clipL1)"><g id="w1"><text x="211.46" y="294" font-size="104" fill="'+C.ink+'">El</text></g>';
+  tx += '<g id="w2"><text x="333.77" y="294" font-size="104" fill="'+C.ink+'">agua</text></g>';
+  tx += '<g id="w3"><text x="612.7" y="294" font-size="104" fill="'+C.ink+'">sube</text></g></g>';
+  tx += '<g clip-path="url(#clipL2)"><g id="w4"><text x="173.3" y="406" font-size="104" fill="'+C.ink+'">por</text></g>';
+  tx += '<g id="w5"><text x="365.06" y="406" font-size="104" fill="'+C.ink+'">los</text></g></g>';
+  tx += '<g id="stamp"><g transform="rotate(-2.5 '+cx2+' '+cy2+')">';
+  tx += '<g id="sombraP"><rect x="'+(bx0+9)+'" y="'+(by+9)+'" width="'+bw+'" height="'+bh+'" rx="6" fill="'+C.terra+'"/></g>';
+  tx += '<rect x="'+bx0+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="6" fill="'+C.blue+'"/></g>';
+  tx += '<text x="581.28" y="406" font-size="104" fill="'+C.cream+'" transform="rotate(-2.5 '+cx2+' '+cy2+')">poros</text></g>';
+  $('texto').innerHTML = tx;
+
+  // =====================================================================
+  //  dibujar(t): todo lo que depende del tiempo (agua, gotas, curvatura)
+  // =====================================================================
+  var E = {};
+  function ids(prefix,n){ var a=[]; for (var i=0;i<n;i++) a.push($(prefix+i)); return a; }
+  E.po = ids('po',poList.length);
+  E.sn = {}; bricks.forEach(function(b,n){ if (b.full) E.sn[n] = $('sn'+n); });
+  E.dp = drops.map(function(d){ return $(d.id); });
+  E.fl = ids('fl',flechas.length);
+  E.ex = ids('ex',3); E.exl = ids('exl',3); E.rc = ids('rc',3); E.rg = ids('rg',3);
+  E.amS = ids('amS',3); E.hjS = ids('hjS',5);
+  var pMojado=$('pMojado'), pMojadoC=$('pMojadoC'), pTodo=$('pTodo'), pHaloW=$('pHaloW'), pHaloC=$('pHaloC');
+  var wt1=$('wt1'), wt2=$('wt2'), luzF=$('luzF');
+  var snapState = {};
+
+  var BEAT = 0.6;
+  function pasos(t){ var k=Math.floor(t/BEAT); return k + eo((t/BEAT)-k); }   // salto seco por pulso
+  var M8 = pasos(8);
+
+  function dibujar(t){
+    // ---- agua ----
+    var sN = cl((t-1.8)/3.4,0,1), e = 1-Math.pow(1-sN,1.6);
+    var dy = 1100*(1-e), A = 1 + 0.55*(1-sN), amp = 3 + 13*(1-sN);
+    function F(x){ return 962 + (front0(x)-962)*A + amp*Math.sin(x/70 - t*5.5) + dy; }
+    function polyW(off){
+      var p='M190,'+f1(Math.min(F(190)+off,1460));
+      for (var x=194;x<=736;x+=4) p+=' L'+x+','+f1(Math.min(F(x)+off,1460));
+      return p+' L736,1460 L190,1460 Z';
+    }
+    function polyC(off){
+      var p='M100,'+f1(cl(F(100)+off,1450,1920));
+      for (var x=106;x<=840;x+=6) p+=' L'+x+','+f1(cl(F(x)+off,1450,1920));
+      return p+' L840,1920 L100,1920 Z';
+    }
+    var dW = polyW(0), dC = polyC(0);
+    pMojado.setAttribute('d',dW); pMojadoC.setAttribute('d',dC); pTodo.setAttribute('d',dW+' '+dC);
+    pHaloW.setAttribute('d',polyW(-20)); pHaloC.setAttribute('d',polyC(-20));
+
+    // ---- poros que se llenan por delante del frente ----
+    poList.forEach(function(p,i){
+      var d = F(p.cx) - p.cy, el = E.po[i];
+      var k = cl((115-d)/14,0,1);
+      if (k<=0.01){ el.setAttribute('visibility','hidden'); }
+      else { el.setAttribute('visibility','visible'); el.setAttribute('transform','translate('+f1(p.cx)+','+f1(p.cy)+') rotate('+p.rot.toFixed(0)+') scale('+k.toFixed(2)+')'); }
+    });
+    // ---- ladrillos que cambian de golpe ----
+    bricks.forEach(function(b,n){
+      if (!b.full) return;
+      var on = F(b.cx) <= b.y + b.h*0.7;
+      if (snapState[n] !== on){ snapState[n] = on; E.sn[n].setAttribute('visibility', on?'visible':'hidden'); }
+    });
+    // ---- flechas: suben con el frente ----
+    flechas.forEach(function(a,i){
+      var k = 0.85*dy + 5*Math.sin((t-8)*5.2+i*1.7);
+      E.fl[i].setAttribute('transform','translate(0,'+f1(k)+')');
+    });
+    // ---- gotas en columnas, a ritmo ----
+    drops.forEach(function(d,j){
+      var c = d.c, span = c.N*c.P, D = c.P*0.5;
+      var m = D*(pasos(t-c.ph) - pasos(8-c.ph));
+      var yr = c.ref + d.k*c.P;
+      var y = YT + (((yr - m - YT) % span) + span) % span;
+      var r = cl(14 + (y-1060)*0.058, 12, 34);
+      E.dp[j].setAttribute('transform','translate('+c.x+','+f1(y)+') scale('+r.toFixed(2)+')');
+    });
+
+    // ---- mesa de agua ----
+    var off = 250*(1-eo(t/1.1));
+    var p1='M0,'+f1(1700+off);
+    for (var x=0;x<=1080;x+=6) p1+=' L'+x+','+f1(1700+off+16*Math.sin(x/52-0.9*(t-8))+8*Math.sin(x/21+1.3*(t-8)));
+    wt1.setAttribute('d',p1+' L1080,1920 L0,1920 Z');
+    var p2='M0,'+f1(1815+off*0.6);
+    for (x=0;x<=1080;x+=6) p2+=' L'+x+','+f1(1815+off*0.6+14*Math.sin(x/60+2-0.7*(t-8)));
+    wt2.setAttribute('d',p2+' L1080,1920 L0,1920 Z');
+
+    // ---- pintura que se despega ----
+    tiras.forEach(function(T,k){
+      var u = cl((t-T.ts)/T.dur,0,1), pe = 1-Math.pow(1-u,3), kk = Math.pow(u,1.25);
+      var hh = T.h*pe;
+      E.ex[k].setAttribute('height',f1(hh));
+      E.exl[k].setAttribute('y',f1(T.y0+Math.max(hh-8,0))); E.exl[k].setAttribute('height',f1(Math.min(8,hh)));
+      var Lp = T.L*pe;
+      if (Lp<3){ E.rc[k].setAttribute('visibility','hidden'); E.rg[k].setAttribute('visibility','hidden'); return; }
+      var br = (u>=1) ? 1+0.04*Math.sin((t-8)*3.1+k*2) : 1;
+      var c = cinta(772,T.y0,Lp,T.kf*kk*br,8,26);
+      E.rc[k].setAttribute('d',c.d); E.rg[k].setAttribute('d',c.d);
+      E.rc[k].setAttribute('visibility','visible'); E.rg[k].setAttribute('visibility','visible');
+    });
+    // ampollas: latido leve
+    ampolla.forEach(function(a,i){
+      var k = 1 + 0.07*Math.sin((t-8)*4.4+i*1.3);
+      E.amS[i].setAttribute('transform','translate('+a[0]+','+a[1]+') scale('+k.toFixed(3)+') translate('+(-a[0])+','+(-a[1])+')');
+    });
+    // luz de la lampara: titilar leve
+    luzF.setAttribute('transform','translate('+(3*Math.sin((t-8)*2.6)).toFixed(2)+',0)');
+    // planta: balanceo
+    hojas.forEach(function(h,i){
+      var a = 1.8*Math.sin((t-8)*2.1+i*0.9);
+      E.hjS[i].setAttribute('transform','rotate('+a.toFixed(2)+' 1015 1310)');
+    });
+  }
+
+  // =====================================================================
+  //  linea de tiempo
+  // =====================================================================
+  var tl = gsap.timeline({paused:true});
+  var proxy = {t:0};
+
+  // -- armado de la escena (0 - 2 s)
+  tl.fromTo('#sol',{x:300},{x:0,duration:1.0,ease:'expo.out'},0);
+  tl.fromTo('#regla',{scaleX:0.15,svgOrigin:'190 467'},{scaleX:1,duration:0.7,ease:'expo.out'},0);
+  tl.fromTo('#cSoil',{attr:{y:1480,height:440}},{attr:{y:1440,height:480},duration:0.5,ease:'expo.out'},0);
+  tl.fromTo('#cap',{scaleX:0.25,svgOrigin:'470 1474'},{scaleX:1,duration:0.7,ease:'expo.out'},0);
+  tl.fromTo('#cRoom',{attr:{x:1040,width:40}},{attr:{x:780,width:300},duration:0.9,ease:'expo.out'},0.1);
+  tl.fromTo('#cBase',{attr:{y:1352,height:100}},{attr:{y:472,height:980},duration:1.7,ease:'power1.out'},0);
+
+  // titulo: palabra por palabra
+  tl.fromTo('#w1',{y:24},{y:0,duration:0.55,ease:'back.out(1.3)'},0);
+  tl.fromTo('#w2',{y:24},{y:0,duration:0.55,ease:'back.out(1.3)'},0.05);
+  tl.fromTo('#w3',{y:120},{y:0,duration:0.6,ease:'expo.out'},0.28);
+  tl.fromTo('#w4',{y:130},{y:0,duration:0.6,ease:'expo.out'},0.52);
+  tl.fromTo('#w5',{y:130},{y:0,duration:0.6,ease:'expo.out'},0.66);
+  tl.fromTo('#stamp',{scale:1.9,rotation:-10,autoAlpha:0,svgOrigin:cx2+' '+cy2},{scale:1,rotation:0,autoAlpha:1,duration:0.42,ease:'expo.out'},1.05);
+  tl.fromTo('#sombraP',{x:-9,y:-9},{x:0,y:0,duration:0.35,ease:'expo.out'},1.4);
+
+  // ladrillos en hiladas, de abajo hacia arriba
+  var cnt = {};
+  bricks.forEach(function(b,n){
+    var j = cnt[b.row] = (cnt[b.row]||0)+1;
+    var st = (8-b.row)*0.17 + (j-1)*0.05;
+    tl.fromTo('#bk'+n,{y:b.row===8?-70:-260},{y:0,duration:0.5,ease:'expo.out'},st);
+  });
+
+  // exterior
+  bushes.forEach(function(b,i){
+    tl.fromTo('#bu'+i,{scale:0,svgOrigin:b[0]+' '+(b[1]+b[2]*0.7)},{scale:1,duration:0.55,ease:'back.out(1.4)'},0.3+i*0.12);
+  });
+  blades.forEach(function(bx,i){
+    tl.fromTo('#bl'+i,{scaleY:0,svgOrigin:bx+' 1452'},{scaleY:1,duration:0.5,ease:'expo.out'},0.25+i*0.05);
+  });
+  // piedras
+  piedras.forEach(function(p,n){
+    tl.fromTo('#pd'+n,{scale:0,svgOrigin:p[0]+' '+p[1]},{scale:1,duration:0.45,ease:'back.out(1.6)'},0.35+n*0.06);
+  });
+  // rayitas del agua
+  [[30,1745,80],[820,1748,90],[960,1790,70],[40,1860,90],[900,1872,80],[1010,1730,40]].forEach(function(r,n){
+    tl.fromTo('#ry'+n,{scaleX:0,svgOrigin:r[0]+' '+r[1]},{scaleX:1,duration:0.5,ease:'expo.out'},0.9+n*0.08);
+  });
+
+  // pintura (banda verde) se abre de arriba hacia abajo
+  tl.fromTo('#cPaint',{attr:{height:0}},{attr:{height:920},duration:0.7,ease:'expo.out'},1.1);
+
+  // lampara
+  tl.fromTo('#laBase',{scaleX:0,svgOrigin:'885 1383'},{scaleX:1,duration:0.4,ease:'expo.out'},1.0);
+  tl.fromTo('#laPole',{scaleY:0,svgOrigin:'885 1380'},{scaleY:1,duration:0.55,ease:'expo.out'},1.1);
+  tl.fromTo('#laShade',{y:-260},{y:0,duration:0.55,ease:'back.out(1.1)'},1.4);
+  tl.fromTo('#luzB',{scaleY:0,svgOrigin:'885 772'},{scaleY:1,duration:0.45,ease:'expo.out'},1.75);
+  tl.fromTo('#luzA',{scaleY:0,svgOrigin:'885 880'},{scaleY:1,duration:0.45,ease:'expo.out'},1.85);
+
+  // planta
+  tl.fromTo('#maceta',{y:150},{y:0,duration:0.5,ease:'expo.out'},1.3);
+  for (var hi=0; hi<5; hi++){
+    tl.fromTo('#hj'+hi,{scale:0,svgOrigin:'1015 1310'},{scale:1,duration:0.5,ease:'back.out(1.5)'},1.55+hi*0.08);
+  }
+
+  // -- el agua sube (1.8 - 5.2 s): todo en dibujar(t)
+  // -- ampollas antes de que la pintura se despegue
+  [0,1,2].forEach(function(i){
+    tl.fromTo('#am'+i,{scale:0,svgOrigin:ampolla[i][0]+' '+ampolla[i][1]},{scale:1,duration:0.45,ease:'back.out(2.2)'},4.0+i*0.18);
+  });
+
+  // -- el pedazo que se desprende y cae
+  var LANDX = 804, LANDY = 1378, T0 = 5.95;
+  tl.fromTo('#chipO',{opacity:0,x:tipX,y:tipY},{opacity:1,duration:0.01},T0);
+  tl.fromTo('#chipO',{x:tipX},{x:LANDX,duration:0.42,ease:'power1.out',immediateRender:false},T0);
+  tl.fromTo('#chipO',{y:tipY},{y:LANDY,duration:0.42,ease:'power2.in',immediateRender:false},T0);
+  tl.fromTo('#chipI',{rotation:0},{rotation:385,duration:0.6,ease:'power1.out'},T0);
+  tl.fromTo('#chipO',{y:LANDY},{y:LANDY-16,duration:0.1,ease:'power2.out',immediateRender:false},T0+0.42);
+  tl.fromTo('#chipO',{y:LANDY-16},{y:LANDY,duration:0.1,ease:'power2.in',immediateRender:false},T0+0.52);
+
+  // -- reloj para todo lo que depende del tiempo
+  tl.to(proxy,{t:8,duration:8,ease:'none',onUpdate:function(){ dibujar(proxy.t); }},0);
+  dibujar(0);
+
+  window.__timelines.main = tl;
+})();
+</script>
+</body>
+</html>

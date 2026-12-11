@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Del plano a la maqueta</title>
+<script src="assets/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
+<style>
+  @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  html, body { margin: 0; background: #0d2340; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0d2340; font-family: "Archivo"; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+  .pg { position: absolute; left: 80px; top: 190px; width: 920px; text-align: center; visibility: hidden; font: 700 84px/1.12 "Archivo"; letter-spacing: -0.025em; color: #16222e; }
+  .pg.claro { color: #fff; }
+  .w { display: inline-block; margin: 0 9px; }
+  .w.k { color: #1f55d6; } .claro .w.k { color: #7fc4ff; } .w.mas { color: #14744a; } .w.menos { color: #c2371f; }
+  .w.br { display: block; height: 0; }
+  .tag { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .tag .stem { position: absolute; left: -2px; bottom: 0; width: 4px; height: 120px; background: #16222e; transform-origin: 50% 100%; }
+  .tag .dot { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 5px solid #16222e; }
+  .tag .pill { position: absolute; bottom: 116px; left: 0; display: flex; align-items: center; gap: 16px; white-space: nowrap; padding: 14px 30px 14px 16px; border-radius: 18px; background: #16222e; color: #fff; font: 700 44px/1 "Archivo"; letter-spacing: -0.01em; }
+  .tag svg { width: 52px; height: 52px; display: block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10.5" data-width="1080" data-height="1920">
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <div id="tags"></div>
+  <div id="caps"></div>
+</div>
+<script type="module" src="maqueta.js"></script>
+</body>
+</html>

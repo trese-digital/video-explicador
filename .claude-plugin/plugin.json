@@ -1,0 +1,23 @@
+{
+  "name": "video-explicador",
+  "version": "0.1.0",
+  "description": "Videos explicadores verticales 9:16 dibujados y animados con código, en ocho estilos con plantilla: editorial, plano técnico, papel recortado, pizarrón a mano, isométrico, ilustrado, maqueta 3D desde un plano y cómic 3D.",
+  "author": {
+    "name": "Trese Digital",
+    "url": "https://github.com/trese-digital"
+  },
+  "homepage": "https://trese-digital.github.io/video-explicador/",
+  "repository": "https://github.com/trese-digital/video-explicador",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "explicador",
+    "motion-graphics",
+    "animacion",
+    "reel",
+    "threejs",
+    "gsap",
+    "hyperframes",
+    "español"
+  ]
+}

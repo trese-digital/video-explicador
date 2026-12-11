@@ -1,0 +1,5 @@
+# Siempre LF: con CRLF el frontmatter de SKILL.md no se parsea (Windows con core.autocrlf=true)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary

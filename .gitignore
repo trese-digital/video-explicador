@@ -1,0 +1,10 @@
+node_modules/
+renders/
+.hyperframes/
+render.mp4
+tira.jpg
+*.mp3
+*.wav
+*.mov
+.env
+*.env
